@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Passive Voice Challenge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#100e27;
+  --bg-grad:#181334;
+  --surface:#1c1940;
+  --surface2:#241f52;
+  --line: rgba(198,255,61,0.16);
+  --lime:#c6ff3d;
+  --coral:#ff5d73;
+  --blue:#4cc9ff;
+  --gold:#ffd34e;
+  --text:#f4f2ff;
+  --dim:#a29dcf;
+  --dim2:#736ea3;
+  --radius:18px;
+  --shadow: 0 20px 50px rgba(6,4,24,0.55);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:
+    radial-gradient(ellipse 900px 500px at 15% -10%, rgba(76,201,255,0.16), transparent 60%),
+    radial-gradient(ellipse 800px 600px at 110% 10%, rgba(198,255,61,0.10), transparent 55%),
+    linear-gradient(180deg,var(--bg) 0%, var(--bg-grad) 100%);
+  min-height:100vh;
+  font-family:'Inter',sans-serif;
+  color:var(--text);
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+.display{font-family:'Space Grotesk',sans-serif;}
+button{font-family:inherit;cursor:pointer;}
+::selection{background:var(--lime);color:#0c0b1d;}
+
+/* focus visibility */
+button:focus-visible, input:focus-visible{outline:2px solid var(--blue); outline-offset:2px;}
+
+.app{max-width:920px;margin:0 auto;padding:22px 18px 60px;min-height:100vh;}
+.hidden{display:none !important;}
+
+/* ---------- Bolt divider (signature motif) ---------- */
+.bolt-divider{display:flex;align-items:center;gap:10px;justify-content:center;margin:6px 0 18px;}
+.bolt-divider .line{flex:1;height:2px;max-width:120px;
+  background:repeating-linear-gradient(90deg, var(--lime) 0 6px, transparent 6px 12px);
+  opacity:.55;}
+.bolt-divider .bolt{font-size:18px;filter:drop-shadow(0 0 6px rgba(198,255,61,.6));}
+
+/* ---------- Top bar ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:18px;}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand-badge{width:38px;height:38px;border-radius:10px;
+  background:linear-gradient(135deg,var(--lime),var(--blue));
+  display:flex;align-items:center;justify-content:center;font-size:19px;
+  box-shadow:0 6px 18px rgba(198,255,61,.28);}
+.brand-name{font-weight:700;font-size:15px;letter-spacing:.3px;color:var(--dim);}
+.sound-toggle{background:var(--surface);border:1px solid var(--line);border-radius:100px;
+  padding:8px 14px;font-size:13px;color:var(--text);font-weight:600;display:flex;gap:6px;align-items:center;}
+.sound-toggle:hover{border-color:var(--lime);}
+
+/* ---------- Cards ---------- */
+.card{background:linear-gradient(180deg,var(--surface),var(--surface2));
+  border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:28px;position:relative;overflow:hidden;}
+.card::before{content:"";position:absolute;inset:0;border-radius:var(--radius);padding:1px;
+  background:linear-gradient(135deg, rgba(198,255,61,.35), transparent 40%, rgba(76,201,255,.25));
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor; mask-composite:exclude; pointer-events:none;}
+
+/* ---------- START SCREEN ---------- */
+.hero{text-align:center;padding:34px 18px 10px;}
+.hero-icons{font-size:26px;letter-spacing:14px;margin-bottom:10px;opacity:.9;}
+.hero h1{font-size:clamp(30px,6vw,46px);margin:0 0 6px;font-weight:700;letter-spacing:-.5px;
+  background:linear-gradient(90deg,var(--lime),var(--blue) 70%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.1;}
+.hero p.sub{color:var(--dim);font-size:16px;margin:0 0 22px;font-weight:500;}
+.transform-demo{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;
+  background:rgba(0,0,0,.18);border:1px dashed var(--line);border-radius:14px;padding:16px 18px;margin:0 0 26px;}
+.transform-demo .side{font-size:13.5px;color:var(--dim);max-width:230px;text-align:left;}
+.transform-demo .side b{display:block;color:var(--text);font-size:13px;margin-bottom:3px;font-weight:700;}
+.transform-demo .side.active-side b{color:var(--coral);}
+.transform-demo .side.passive-side b{color:var(--lime);}
+.bolt-anim{font-size:22px;animation:zap 1.6s ease-in-out infinite;}
+@keyframes zap{0%,100%{transform:scale(1);filter:drop-shadow(0 0 2px rgba(198,255,61,.4));}
+  50%{transform:scale(1.28);filter:drop-shadow(0 0 12px rgba(198,255,61,.85));}}
+
+.stat-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:22px;}
+.stat-pill{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:100px;
+  padding:9px 16px;font-size:13.5px;font-weight:600;color:var(--dim);display:flex;align-items:center;gap:6px;}
+.stat-pill b{color:var(--text);}
+
+.name-field{max-width:340px;margin:0 auto 18px;}
+.name-field label{display:block;font-size:12.5px;color:var(--dim);margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;}
+.name-field input{width:100%;padding:13px 16px;border-radius:12px;border:1.5px solid var(--line);
+  background:rgba(0,0,0,.22);color:var(--text);font-size:15px;font-weight:600;}
+.name-field input:focus{border-color:var(--lime);}
+
+.btn-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:6px;}
+.btn{border:none;border-radius:100px;padding:15px 28px;font-weight:700;font-size:15.5px;
+  transition:transform .15s ease, box-shadow .15s ease;}
+.btn:active{transform:scale(.96);}
+.btn-primary{background:linear-gradient(90deg,var(--lime),#9df22e);color:#0c0b1d;
+  box-shadow:0 10px 26px rgba(198,255,61,.30);}
+.btn-primary:hover{box-shadow:0 14px 30px rgba(198,255,61,.42);}
+.btn-secondary{background:transparent;color:var(--text);border:1.5px solid var(--line);}
+.btn-secondary:hover{border-color:var(--blue);color:var(--blue);}
+.btn-ghost{background:rgba(255,255,255,.05);color:var(--dim);border:1px solid var(--line);
+  font-size:13.5px;padding:10px 18px;}
+.btn-ghost:hover{color:var(--text);}
+.btn-danger{background:linear-gradient(90deg,var(--coral),#ff8095);color:#28040a;}
+
+/* ---------- Modal ---------- */
+.modal-overlay{position:fixed;inset:0;background:rgba(6,5,18,.72);backdrop-filter:blur(3px);
+  display:flex;align-items:center;justify-content:center;z-index:60;padding:18px;}
+.modal{background:var(--surface2);border:1px solid var(--line);border-radius:18px;max-width:480px;
+  width:100%;padding:26px;max-height:85vh;overflow-y:auto;box-shadow:var(--shadow);}
+.modal h2{margin:0 0 14px;font-size:21px;}
+.modal-close{position:absolute;}
+.how-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;}
+.how-list li{display:flex;gap:10px;font-size:14px;color:var(--dim);line-height:1.5;}
+.how-list li span.n{flex:none;width:24px;height:24px;border-radius:7px;background:rgba(198,255,61,.15);
+  color:var(--lime);font-weight:700;font-size:12.5px;display:flex;align-items:center;justify-content:center;}
+.field-row{margin-bottom:16px;}
+.field-row label{display:block;font-size:12.5px;font-weight:700;color:var(--dim);text-transform:uppercase;
+  letter-spacing:.5px;margin-bottom:8px;}
+.chip-select{display:flex;gap:8px;flex-wrap:wrap;}
+.chip-opt{padding:8px 14px;border-radius:100px;border:1.5px solid var(--line);background:rgba(255,255,255,.03);
+  font-size:13px;font-weight:600;color:var(--dim);}
+.chip-opt.active{background:var(--lime);color:#0c0b1d;border-color:var(--lime);}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;
+  border-bottom:1px solid var(--line);font-size:14px;font-weight:600;}
+.toggle-row:last-of-type{border-bottom:none;}
+.switch{position:relative;width:44px;height:24px;background:rgba(255,255,255,.12);border-radius:100px;
+  flex:none;transition:.2s;}
+.switch.on{background:var(--lime);}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;
+  background:#fff;transition:.2s;}
+.switch.on::after{left:23px;background:#0c0b1d;}
+
+/* ---------- GAME SCREEN ---------- */
+.hud{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;}
+.hud-left{display:flex;gap:10px;flex-wrap:wrap;}
+.hud-item{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;
+  padding:8px 13px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px;}
+.hud-item.lives{color:var(--coral);}
+.hud-item.score{color:var(--lime);}
+.combo-badge{background:linear-gradient(90deg,var(--gold),#ff9a3d);color:#2a1200;padding:8px 14px;
+  border-radius:12px;font-weight:800;font-size:14px;display:none;align-items:center;gap:5px;
+  animation:comboPop .35s ease;}
+.combo-badge.show{display:flex;}
+@keyframes comboPop{0%{transform:scale(.6);opacity:0;}60%{transform:scale(1.15);}100%{transform:scale(1);opacity:1;}}
+
+.progress-wrap{margin-bottom:16px;}
+.progress-label{display:flex;justify-content:space-between;font-size:12.5px;color:var(--dim);
+  font-weight:700;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;}
+.progress-track{height:9px;border-radius:100px;background:rgba(255,255,255,.06);overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--lime));
+  border-radius:100px;transition:width .35s ease;width:0%;}
+
+.timer-wrap{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+.timer-ring{width:46px;height:46px;border-radius:50%;flex:none;
+  background:conic-gradient(var(--lime) 0deg, rgba(255,255,255,.08) 0deg);
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;transition:background .2s linear;}
+.timer-ring.warn{background:conic-gradient(var(--coral) 0deg, rgba(255,255,255,.08) 0deg);}
+.timer-ring span{background:var(--bg);width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+.timer-caption{font-size:12.5px;color:var(--dim);font-weight:600;}
+
+.qcard{padding:26px;}
+.qtype-tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;
+  color:var(--blue);background:rgba(76,201,255,.12);border:1px solid rgba(76,201,255,.3);
+  padding:5px 11px;border-radius:100px;margin-bottom:14px;}
+.qtype-tag.boss{color:var(--coral);background:rgba(255,93,115,.14);border-color:rgba(255,93,115,.35);}
+.qtype-tag.speed{color:var(--gold);background:rgba(255,211,78,.14);border-color:rgba(255,211,78,.35);}
+.qtext{font-size:20px;font-weight:700;line-height:1.5;margin:0 0 22px;font-family:'Space Grotesk',sans-serif;}
+.qtext .blank{color:var(--lime);border-bottom:2px dashed var(--lime);padding:0 6px;}
+
+.opt-grid{display:flex;flex-direction:column;gap:11px;}
+.opt-btn{text-align:left;padding:15px 18px;border-radius:13px;border:1.5px solid var(--line);
+  background:rgba(255,255,255,.03);color:var(--text);font-size:14.5px;font-weight:600;
+  display:flex;align-items:center;gap:12px;transition:.15s;}
+.opt-btn .letter{flex:none;width:26px;height:26px;border-radius:7px;background:rgba(255,255,255,.07);
+  display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;color:var(--dim);}
+.opt-btn:hover:not(:disabled){border-color:var(--blue);background:rgba(76,201,255,.06);}
+.opt-btn:disabled{cursor:default;}
+.opt-btn.correct{border-color:var(--lime);background:rgba(198,255,61,.14);}
+.opt-btn.correct .letter{background:var(--lime);color:#0c0b1d;}
+.opt-btn.wrong{border-color:var(--coral);background:rgba(255,93,115,.14);animation:shake .4s;}
+.opt-btn.wrong .letter{background:var(--coral);color:#28040a;}
+.opt-btn.dimmed{opacity:.35;}
+@keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-6px);}40%{transform:translateX(6px);}
+  60%{transform:translateX(-4px);}80%{transform:translateX(4px);}}
+
+.text-input-row{display:flex;gap:10px;flex-wrap:wrap;}
+.text-input-row input{flex:1;min-width:200px;padding:14px 16px;border-radius:12px;border:1.5px solid var(--line);
+  background:rgba(0,0,0,.22);color:var(--text);font-size:15px;font-weight:600;}
+.text-input-row input.correct{border-color:var(--lime);}
+.text-input-row input.wrong{border-color:var(--coral);animation:shake .4s;}
+
+.word-pool,.word-strip{display:flex;flex-wrap:wrap;gap:9px;min-height:46px;}
+.word-strip{padding:12px;border:1.5px dashed var(--line);border-radius:12px;background:rgba(0,0,0,.15);margin-bottom:14px;}
+.word-chip{padding:9px 15px;border-radius:10px;background:rgba(76,201,255,.12);border:1.5px solid rgba(76,201,255,.35);
+  font-weight:700;font-size:14px;color:var(--text);}
+.word-chip:hover{border-color:var(--lime);background:rgba(198,255,61,.1);}
+.word-chip.placed{background:rgba(198,255,61,.14);border-color:var(--lime);}
+
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.match-col{display:flex;flex-direction:column;gap:9px;}
+.match-item{padding:12px 14px;border-radius:11px;border:1.5px solid var(--line);background:rgba(255,255,255,.03);
+  font-size:13.5px;font-weight:600;line-height:1.4;text-align:left;}
+.match-item.selected{border-color:var(--blue);background:rgba(76,201,255,.1);}
+.match-item.matched{border-color:var(--lime);background:rgba(198,255,61,.12);opacity:.75;}
+.match-item.wrongflash{border-color:var(--coral);animation:shake .4s;}
+.match-item:disabled{cursor:default;}
+
+.feedback-box{margin-top:18px;border-radius:14px;padding:16px 18px;display:none;}
+.feedback-box.show{display:block;animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.feedback-box.correct{background:rgba(198,255,61,.09);border:1px solid rgba(198,255,61,.35);}
+.feedback-box.wrong{background:rgba(255,93,115,.09);border:1px solid rgba(255,93,115,.35);}
+.feedback-head{font-weight:800;font-size:15px;margin-bottom:4px;display:flex;align-items:center;gap:8px;}
+.feedback-box.correct .feedback-head{color:var(--lime);}
+.feedback-box.wrong .feedback-head{color:var(--coral);}
+.feedback-answer{font-size:13.5px;color:var(--dim);margin-bottom:8px;}
+.feedback-explain{font-size:13.5px;color:var(--text);background:rgba(255,255,255,.04);border-radius:10px;
+  padding:10px 12px;line-height:1.5;}
+.feedback-explain b{color:var(--blue);}
+
+.action-row{display:flex;justify-content:space-between;align-items:center;margin-top:20px;flex-wrap:wrap;gap:12px;}
+.powerups{display:flex;gap:8px;flex-wrap:wrap;}
+.pwr-btn{background:rgba(255,255,255,.04);border:1.5px solid var(--line);border-radius:11px;
+  padding:9px 12px;font-size:12.5px;font-weight:700;color:var(--dim);display:flex;align-items:center;gap:6px;}
+.pwr-btn:hover:not(:disabled){border-color:var(--gold);color:var(--gold);}
+.pwr-btn:disabled{opacity:.3;cursor:default;}
+.pwr-btn .cnt{background:rgba(255,255,255,.1);border-radius:100px;padding:1px 7px;font-size:11px;}
+
+.floating-pts{position:fixed;font-weight:800;font-size:20px;color:var(--lime);pointer-events:none;
+  z-index:100;animation:floatUp 1s ease forwards;}
+@keyframes floatUp{0%{opacity:0;transform:translateY(0) scale(.8);}20%{opacity:1;transform:translateY(-10px) scale(1.1);}
+  100%{opacity:0;transform:translateY(-70px) scale(1);}}
+
+.toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:var(--surface2);
+  border:1px solid var(--line);padding:12px 22px;border-radius:100px;font-weight:800;font-size:14px;
+  z-index:90;box-shadow:var(--shadow);animation:toastIn .3s ease;}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,-14px);}to{opacity:1;transform:translate(-50%,0);}}
+
+.confetti-piece{position:fixed;top:-14px;width:9px;height:14px;z-index:95;pointer-events:none;
+  animation:confettiFall linear forwards;}
+@keyframes confettiFall{to{transform:translateY(105vh) rotate(560deg);opacity:.4;}}
+
+/* ---------- RESULT ---------- */
+.result-hero{text-align:center;padding:16px 10px 6px;}
+.rank-badge{font-size:44px;margin-bottom:6px;}
+.result-hero h2{font-size:26px;margin:0 0 4px;}
+.result-hero .rank-title{font-weight:800;color:var(--lime);font-size:16px;letter-spacing:.4px;margin-bottom:18px;}
+.result-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:22px;}
+.result-stat{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:13px;
+  padding:14px 16px;}
+.result-stat .label{font-size:11.5px;color:var(--dim);text-transform:uppercase;font-weight:700;letter-spacing:.5px;margin-bottom:4px;}
+.result-stat .val{font-size:21px;font-weight:800;font-family:'Space Grotesk',sans-serif;}
+
+.review-table{width:100%;border-collapse:collapse;margin-top:8px;}
+.review-table th{text-align:left;font-size:11.5px;color:var(--dim);text-transform:uppercase;padding:8px 10px;
+  border-bottom:1px solid var(--line);}
+.review-table td{padding:12px 10px;font-size:13.5px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top;}
+.review-table tr.ok td:first-child{border-left:3px solid var(--lime);}
+.review-table tr.bad td:first-child{border-left:3px solid var(--coral);}
+.tag-ok{color:var(--lime);font-weight:800;}
+.tag-bad{color:var(--coral);font-weight:800;}
+.review-explain{font-size:12px;color:var(--dim);margin-top:4px;}
+
+footer.foot{text-align:center;color:var(--dim2);font-size:12px;margin-top:30px;}
+
+@media(max-width:560px){
+  .card{padding:18px;}
+  .result-grid{grid-template-columns:1fr 1fr;}
+  .match-grid{grid-template-columns:1fr;}
+  .qtext{font-size:17.5px;}
+  .transform-demo{flex-direction:column;}
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-badge">⚡</div>
+      <div class="brand-name">PASSIVE VOICE CHALLENGE</div>
+    </div>
+    <button class="sound-toggle" id="soundToggle">🔊 <span id="soundLabel">Sound ON</span></button>
+  </div>
+
+  <!-- ================= START SCREEN ================= -->
+  <section id="screen-start" class="card">
+    <div class="hero">
+      <div class="hero-icons">⚡ 📖 🏆</div>
+      <h1 class="display">PASSIVE VOICE<br>CHALLENGE</h1>
+      <p class="sub">Master the Passive Voice!</p>
+
+      <div class="transform-demo">
+        <div class="side active-side"><b>ACTIVE</b>They build the bridge.</div>
+        <div class="bolt-anim">⚡</div>
+        <div class="side passive-side"><b>PASSIVE</b>The bridge is built.</div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-pill">❤️ Lives: <b id="startLives">3</b></div>
+        <div class="stat-pill">⭐ Score: <b>0</b></div>
+        <div class="stat-pill">🏆 Best: <b id="startBest">0</b></div>
+      </div>
+
+      <div class="name-field">
+        <label for="playerNameInput">Enter your name</label>
+        <input type="text" id="playerNameInput" placeholder="e.g. Anna" maxlength="18">
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="startBtn">🚀 START GAME</button>
+        <button class="btn btn-secondary" id="howToBtn">📚 HOW TO PLAY</button>
+        <button class="btn btn-secondary" id="teacherBtn">👨‍🏫 TEACHER MODE</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= GAME SCREEN ================= -->
+  <section id="screen-game" class="hidden">
+    <div class="hud">
+      <div class="hud-left">
+        <div class="hud-item lives">❤️ <span id="hudLives">3</span></div>
+        <div class="hud-item score">⭐ <span id="hudScore">0</span></div>
+      </div>
+      <div class="combo-badge" id="comboBadge">🔥 <span id="comboText">COMBO x2</span></div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-label"><span>Question <span id="qIndex">1</span> / <span id="qTotal">20</span></span><span id="qCategoryLabel"></span></div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <div class="timer-wrap" id="timerWrap">
+      <div class="timer-ring" id="timerRing"><span id="timerNum">20</span></div>
+      <div class="timer-caption">seconds left — answer before time runs out!</div>
+    </div>
+
+    <div class="card qcard">
+      <span class="qtype-tag" id="qTypeTag">MULTIPLE CHOICE</span>
+      <p class="qtext" id="qText">Question text here</p>
+      <div id="qBody"></div>
+
+      <div class="feedback-box" id="feedbackBox">
+        <div class="feedback-head" id="feedbackHead"></div>
+        <div class="feedback-answer" id="feedbackAnswer"></div>
+        <div class="feedback-explain" id="feedbackExplain">💡 <b>Explanation:</b> <span id="feedbackExplainText"></span></div>
+      </div>
+
+      <div class="action-row">
+        <div class="powerups" id="powerupsRow">
+          <button class="pwr-btn" id="pwrFifty">💡 50/50 <span class="cnt" id="pwrFiftyCnt">2</span></button>
+          <button class="pwr-btn" id="pwrTime">⏱️ +5s <span class="cnt" id="pwrTimeCnt">2</span></button>
+          <button class="pwr-btn" id="pwrLife">❤️ +Life <span class="cnt" id="pwrLifeCnt">1</span></button>
+        </div>
+        <button class="btn btn-primary hidden" id="nextBtn">NEXT ➜</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RESULT SCREEN ================= -->
+  <section id="screen-result" class="card hidden">
+    <div class="result-hero">
+      <div class="rank-badge" id="rankBadge">🏆</div>
+      <h2 class="display" id="resultTitle">GAME COMPLETE!</h2>
+      <div class="rank-title" id="rankTitle">PASSIVE VOICE MASTER</div>
+    </div>
+    <div class="result-grid">
+      <div class="result-stat"><div class="label">⭐ Total Score</div><div class="val" id="resScore">0</div></div>
+      <div class="result-stat"><div class="label">✅ Correct</div><div class="val" id="resCorrect">0</div></div>
+      <div class="result-stat"><div class="label">❌ Wrong</div><div class="val" id="resWrong">0</div></div>
+      <div class="result-stat"><div class="label">🎯 Accuracy</div><div class="val" id="resAccuracy">0%</div></div>
+      <div class="result-stat"><div class="label">🔥 Best Combo</div><div class="val" id="resCombo">x1</div></div>
+      <div class="result-stat"><div class="label">⏱️ Time Used</div><div class="val" id="resTime">00:00</div></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="playAgainBtn">🔄 PLAY AGAIN</button>
+      <button class="btn btn-secondary" id="reviewBtn">📖 REVIEW ANSWERS</button>
+      <button class="btn btn-secondary" id="menuBtn">🏠 MAIN MENU</button>
+    </div>
+  </section>
+
+  <!-- ================= REVIEW SCREEN ================= -->
+  <section id="screen-review" class="card hidden">
+    <h2 class="display" style="margin-top:0;">📖 Review Answers</h2>
+    <div style="overflow-x:auto;">
+      <table class="review-table">
+        <thead><tr><th>#</th><th>Your Answer</th><th>Correct Answer</th><th>Result</th></tr></thead>
+        <tbody id="reviewBody"></tbody>
+      </table>
+    </div>
+    <div class="btn-row" style="margin-top:22px;">
+      <button class="btn btn-secondary" id="backToResultBtn">⬅ BACK TO RESULTS</button>
+    </div>
+  </section>
+
+  <footer class="foot">Passive Voice Challenge · Grade 9 English · Built for classroom practice</footer>
+</div>
+
+<!-- ============ HOW TO PLAY MODAL ============ -->
+<div class="modal-overlay hidden" id="howToModal">
+  <div class="modal">
+    <h2>📚 How to Play</h2>
+    <ul class="how-list">
+      <li><span class="n">1</span>Each question has a time limit — answer before it runs out.</li>
+      <li><span class="n">2</span>Choose, type, or arrange the correct passive-voice answer.</li>
+      <li><span class="n">3</span>Correct answers earn points and build your combo streak.</li>
+      <li><span class="n">4</span>Wrong answers cost points and one life (❤️).</li>
+      <li><span class="n">5</span>Lose all your lives and it's Game Over — but finishing 80% of questions still unlocks your results.</li>
+      <li><span class="n">6</span>Use power-ups (50/50, +5s, Extra Life) wisely — each has limited uses.</li>
+      <li><span class="n">7</span>Press NEXT to move to the next question after feedback appears.</li>
+    </ul>
+    <div class="btn-row" style="margin-top:20px;"><button class="btn btn-primary" id="closeHowTo">Got it!</button></div>
+  </div>
+</div>
+
+<!-- ============ TEACHER MODE MODAL ============ -->
+<div class="modal-overlay hidden" id="teacherModal">
+  <div class="modal">
+    <h2>👨‍🏫 Teacher Mode</h2>
+    <div class="field-row">
+      <label>Number of Questions</label>
+      <div class="chip-select" id="numQChips">
+        <div class="chip-opt" data-val="10">10</div>
+        <div class="chip-opt" data-val="20">20</div>
+        <div class="chip-opt" data-val="30">30</div>
+        <div class="chip-opt" data-val="40">40</div>
+        <div class="chip-opt" data-val="50">50</div>
+      </div>
+    </div>
+    <div class="field-row">
+      <label>Difficulty</label>
+      <div class="chip-select" id="diffChips">
+        <div class="chip-opt" data-val="mixed">Mixed</div>
+        <div class="chip-opt" data-val="1">Easy</div>
+        <div class="chip-opt" data-val="2">Medium</div>
+        <div class="chip-opt" data-val="3">Hard</div>
+      </div>
+    </div>
+    <div class="toggle-row">Timer <div class="switch" id="toggleTimer"></div></div>
+    <div class="toggle-row">Sound <div class="switch" id="toggleSound"></div></div>
+    <div class="toggle-row">Lives <div class="switch" id="toggleLives"></div></div>
+    <div class="btn-row" style="margin-top:20px;"><button class="btn btn-primary" id="saveTeacherBtn">Save Settings</button></div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ===================== QUESTION BANK ===================== */
+const QB = [
+/* ---- MULTIPLE CHOICE (15) ---- */
+{type:"mc",cat:"Present Simple",level:1,q:"English ______ in many countries.",opts:["speaks","is spoken","spoke","speaking"],ans:"is spoken",exp:"Present Simple Passive = am/is/are + V3. This is a general fact, so we use 'is spoken'."},
+{type:"mc",cat:"Present Simple",level:1,q:"Rice ______ in Vietnam.",opts:["grows","is grown","grew","growing"],ans:"is grown",exp:"General truth → Present Simple Passive: is/are + V3."},
+{type:"mc",cat:"Present Simple",level:2,q:"This bridge ______ by thousands of people every day.",opts:["uses","is used","used","using"],ans:"is used",exp:"'Every day' signals a routine → Present Simple Passive: is used."},
+{type:"mc",cat:"Present Simple",level:2,q:"These books ______ in the school library.",opts:["keep","are kept","kept","keeping"],ans:"are kept",exp:"Plural subject 'books' → are + V3 (kept)."},
+{type:"mc",cat:"Past Simple",level:1,q:"This bridge ______ in 2010.",opts:["built","was built","is built","builds"],ans:"was built",exp:"'In 2010' is a finished past time → Past Simple Passive: was/were + V3."},
+{type:"mc",cat:"Past Simple",level:1,q:"The letter ______ yesterday.",opts:["sent","was sent","is sent","has sent"],ans:"was sent",exp:"'Yesterday' → Past Simple Passive: was sent."},
+{type:"mc",cat:"Past Simple",level:2,q:"The Mona Lisa ______ by Leonardo da Vinci.",opts:["painted","was painted","is painted","paints"],ans:"was painted",exp:"A completed historical action → Past Simple Passive: was painted."},
+{type:"mc",cat:"Present Continuous",level:2,q:"The road ______ at the moment.",opts:["is repairing","is being repaired","repairs","was repaired"],ans:"is being repaired",exp:"'At the moment' + passive → am/is/are + being + V3."},
+{type:"mc",cat:"Present Continuous",level:2,q:"Look! The bridge ______ right now.",opts:["is being painted","paints","painted","is painting"],ans:"is being painted",exp:"An action happening right now, done to the subject → is being painted."},
+{type:"mc",cat:"Past Continuous",level:2,q:"The room ______ when I arrived.",opts:["was being cleaned","is being cleaned","cleaned","cleans"],ans:"was being cleaned",exp:"Past Continuous Passive = was/were + being + V3."},
+{type:"mc",cat:"Present Perfect",level:2,q:"The project ______ already.",opts:["has completed","has been completed","completed","is completed"],ans:"has been completed",exp:"Present Perfect Passive = have/has + been + V3."},
+{type:"mc",cat:"Present Perfect",level:3,q:"All the tickets ______ for tonight's show.",opts:["have sold","have been sold","sold","are selling"],ans:"have been sold",exp:"Plural subject + finished action with present relevance → have been sold."},
+{type:"mc",cat:"Past Perfect",level:3,q:"The work ______ before noon.",opts:["had finished","had been finished","finished","was finished"],ans:"had been finished",exp:"Past Perfect Passive = had + been + V3, used for an action completed before another past time."},
+{type:"mc",cat:"Future",level:2,q:"A new school ______ next year.",opts:["will build","will be built","builds","is built"],ans:"will be built",exp:"Future Simple Passive = will + be + V3."},
+{type:"mc",cat:"Modal",level:2,q:"The work ______ by Friday.",opts:["must finish","must be finished","finishes","finished"],ans:"must be finished",exp:"Modal Passive = modal verb + be + V3."},
+
+/* ---- CHOOSE THE CORRECT PASSIVE SENTENCE (8) ---- */
+{type:"choose",cat:"Present Simple",level:1,active:"People speak English all over the world.",opts:["English speaks all over the world.","English is spoken all over the world.","English was spoken all over the world.","English spoke all over the world."],ans:"English is spoken all over the world.",exp:"General fact → Present Simple Passive: is spoken."},
+{type:"choose",cat:"Present Simple",level:2,active:"The company produces thousands of cars every year.",opts:["Thousands of cars produce every year.","Thousands of cars are produced every year.","Thousands of cars were produced every year.","Thousands of cars produced every year."],ans:"Thousands of cars are produced every year.",exp:"Routine action, plural subject → are produced."},
+{type:"choose",cat:"Past Simple",level:1,active:"They built this house in 1990.",opts:["This house is built in 1990.","This house was built in 1990.","This house has built in 1990.","This house built in 1990."],ans:"This house was built in 1990.",exp:"Finished past time '1990' → was built."},
+{type:"choose",cat:"Past Simple",level:2,active:"Alexander Graham Bell invented the telephone.",opts:["The telephone was invented by Alexander Graham Bell.","The telephone is invented by Alexander Graham Bell.","The telephone invented by Alexander Graham Bell.","The telephone has invented by Alexander Graham Bell."],ans:"The telephone was invented by Alexander Graham Bell.",exp:"Completed past action → was invented (+ by + agent)."},
+{type:"choose",cat:"Present Continuous",level:2,active:"They are repairing the road.",opts:["The road is repaired.","The road is being repaired.","The road was being repaired.","The road repairs."],ans:"The road is being repaired.",exp:"Ongoing present action → is being repaired."},
+{type:"choose",cat:"Present Perfect",level:2,active:"They have completed the project.",opts:["The project is completed.","The project was completed.","The project has been completed.","The project has completed."],ans:"The project has been completed.",exp:"Present Perfect Passive = has been + V3."},
+{type:"choose",cat:"Future",level:2,active:"They will build a new hospital.",opts:["A new hospital is built.","A new hospital will be built.","A new hospital was built.","A new hospital will build."],ans:"A new hospital will be built.",exp:"Future Simple Passive = will + be + V3."},
+{type:"choose",cat:"Modal",level:2,active:"You must finish the work.",opts:["The work must finish.","The work must be finished.","The work is must finished.","The work must finished."],ans:"The work must be finished.",exp:"Modal Passive = must + be + V3."},
+
+/* ---- ACTIVE -> PASSIVE (8) ---- */
+{type:"ap",cat:"Present Simple",level:2,active:"They clean the classrooms every day.",opts:["The classrooms clean every day.","The classrooms are cleaned every day.","The classrooms were cleaned every day.","The classrooms is cleaned every day."],ans:"The classrooms are cleaned every day.",exp:"Plural subject + routine → are cleaned."},
+{type:"ap",cat:"Present Simple",level:2,active:"The teacher checks our homework every morning.",opts:["Our homework is checked by the teacher every morning.","Our homework checks by the teacher every morning.","Our homework was checked by the teacher every morning.","Our homework checked by the teacher every morning."],ans:"Our homework is checked by the teacher every morning.",exp:"Singular subject 'homework' + routine → is checked."},
+{type:"ap",cat:"Past Simple",level:2,active:"Workers repaired the road last week.",opts:["The road is repaired last week.","The road was repaired last week.","The road repaired last week.","The road has repaired last week."],ans:"The road was repaired last week.",exp:"'Last week' → Past Simple Passive: was repaired."},
+{type:"ap",cat:"Past Simple",level:2,active:"Someone stole my bike yesterday.",opts:["My bike was stolen yesterday.","My bike is stolen yesterday.","My bike stole yesterday.","My bike has been stolen yesterday."],ans:"My bike was stolen yesterday.",exp:"'Yesterday' → was stolen (irregular V3 of steal)."},
+{type:"ap",cat:"Past Continuous",level:2,active:"They were cleaning the room when I called.",opts:["The room was being cleaned when I called.","The room is being cleaned when I called.","The room cleaned when I called.","The room has been cleaned when I called."],ans:"The room was being cleaned when I called.",exp:"Past Continuous Passive = was/were + being + V3."},
+{type:"ap",cat:"Past Perfect",level:3,active:"They had finished the report before the meeting.",opts:["The report was finished before the meeting.","The report had been finished before the meeting.","The report has been finished before the meeting.","The report finished before the meeting."],ans:"The report had been finished before the meeting.",exp:"Past Perfect Passive = had been + V3."},
+{type:"ap",cat:"Future",level:2,active:"The council will open a new library next month.",opts:["A new library opens next month.","A new library will open next month.","A new library will be opened next month.","A new library is opened next month."],ans:"A new library will be opened next month.",exp:"Future Simple Passive = will be + V3."},
+{type:"ap",cat:"Two Objects",level:3,active:"They gave me a present.",opts:["A present was given to me.","I was given by a present.","Me was given a present.","A present gave to me."],ans:"A present was given to me.",exp:"With two-object verbs, either object can become the passive subject; here the direct object 'a present' is the subject, followed by 'to me'."},
+
+/* ---- FILL IN THE BLANK (6) ---- */
+{type:"fill",cat:"Present Simple",level:2,q:"The windows ______ every week.",ans:"are cleaned",alt:[],exp:"Plural subject 'windows' + routine → are cleaned."},
+{type:"fill",cat:"Present Simple",level:2,q:"This medicine ______ twice a day.",ans:"is taken",alt:[],exp:"Singular subject + routine → is taken."},
+{type:"fill",cat:"Past Simple",level:2,q:"The winner ______ last night.",ans:"was announced",alt:[],exp:"'Last night' → Past Simple Passive: was announced."},
+{type:"fill",cat:"Present Continuous",level:2,q:"The new bridge ______ at the moment.",ans:"is being built",alt:[],exp:"'At the moment' → is being built."},
+{type:"fill",cat:"Modal",level:2,q:"This form ______ in black ink.",ans:"must be filled",alt:["must be filled in"],exp:"Modal Passive = must + be + V3."},
+{type:"fill",cat:"Two Objects",level:3,q:"She ______ a beautiful gift on her birthday.",ans:"was given",alt:[],exp:"Indirect object becomes the passive subject: she was given a gift."},
+
+/* ---- WORD ORDER (5) ---- */
+{type:"word",cat:"Present Simple",level:2,words:["is","spoken","English","worldwide"],ans:"English is spoken worldwide.",exp:"Subject + is + V3 + adverb: English is spoken worldwide."},
+{type:"word",cat:"Past Simple",level:1,words:["was","the","car","repaired","yesterday"],ans:"The car was repaired yesterday.",exp:"Subject + was + V3 + time: The car was repaired yesterday."},
+{type:"word",cat:"Present Perfect",level:2,words:["has","the","letter","been","sent"],ans:"The letter has been sent.",exp:"Subject + has been + V3: The letter has been sent."},
+{type:"word",cat:"Future",level:2,words:["will","a","built","school","new","be"],ans:"A new school will be built.",exp:"Subject + will be + V3: A new school will be built."},
+{type:"word",cat:"Modal",level:2,words:["must","the","finished","work","be"],ans:"The work must be finished.",exp:"Subject + must be + V3: The work must be finished."},
+
+/* ---- ERROR CORRECTION (5) ---- */
+{type:"error",cat:"Past Simple",level:2,sentence:"The homework is finished yesterday.",opts:["is → was","finished → finish","yesterday → tomorrow","No mistake"],ans:"is → was",exp:"'Yesterday' shows Past Simple, so the sentence needs was + V3, not is + V3."},
+{type:"error",cat:"Present Simple",level:2,sentence:"The letters was sent every Monday.",opts:["was → are","sent → send","every → the","No mistake"],ans:"was → are",exp:"Plural subject 'letters' + routine ('every Monday') → are sent, not was sent."},
+{type:"error",cat:"Present Continuous",level:2,sentence:"They are repair the road now.",opts:["repair → being repaired","are → is","now → yesterday","No mistake"],ans:"repair → being repaired",exp:"Present Continuous Passive needs is/are + being + V3, not the bare verb."},
+{type:"error",cat:"Past Perfect",level:3,sentence:"The work had finish before noon.",opts:["finish → been finished","had → have","before → after","No mistake"],ans:"finish → been finished",exp:"Past Perfect Passive = had + been + V3."},
+{type:"error",cat:"Two Objects",level:3,sentence:"I was give a present yesterday.",opts:["give → given","was → is","a → the","No mistake"],ans:"give → given",exp:"Passive voice always needs the past participle (V3): given, not give."},
+
+/* ---- MATCHING (1 round, 5 pairs) ---- */
+{type:"matching",cat:"Mixed Tenses",level:2,pairs:[
+  {a:"They built the bridge in 2005.",p:"The bridge was built in 2005."},
+  {a:"Workers clean these offices every night.",p:"These offices are cleaned every night."},
+  {a:"Someone has stolen her wallet.",p:"Her wallet has been stolen."},
+  {a:"They will announce the results tomorrow.",p:"The results will be announced tomorrow."},
+  {a:"The chef is cooking dinner right now.",p:"Dinner is being cooked right now."}
+]},
+
+/* ---- SPEED CHALLENGE (5) ---- */
+{type:"speed",cat:"Present Simple",level:2,q:"The letter ______ every day.",opts:["sends","is sent","sent","was sent"],ans:"is sent",exp:"Routine action → Present Simple Passive: is sent."},
+{type:"speed",cat:"Past Simple",level:2,q:"The letter ______ yesterday.",opts:["sent","was sent","is sent","has sent"],ans:"was sent",exp:"'Yesterday' → was sent."},
+{type:"speed",cat:"Future",level:2,q:"The news ______ tomorrow.",opts:["will announce","will be announced","announces","is announced"],ans:"will be announced",exp:"Future Simple Passive = will be + V3."},
+{type:"speed",cat:"Modal",level:2,q:"This bag ______ carefully.",opts:["must carry","must be carried","carries","carried"],ans:"must be carried",exp:"Modal Passive = must + be + V3."},
+{type:"speed",cat:"Present Perfect",level:2,q:"The email ______ already.",opts:["has sent","has been sent","sent","is sent"],ans:"has been sent",exp:"Present Perfect Passive = has been + V3."},
+
+/* ---- BOSS (3) ---- */
+{type:"boss",cat:"Reporting Verbs",level:4,active:"People believe that he stole the money.",opts:["He is believed to have stolen the money.","He was believed steal the money.","He is believed stealing the money.","He believes to have stolen the money."],ans:"He is believed to have stolen the money.",exp:"Reporting-verb passive for a past action: S + is/are believed + to have + V3."},
+{type:"boss",cat:"Reporting Verbs",level:4,active:"People say that she is very talented.",opts:["It is said that she is very talented.","She is said to being very talented.","She said to be very talented.","It said that she is very talented."],ans:"It is said that she is very talented.",exp:"Reporting-verb passive: It + is/are + said + that-clause."},
+{type:"boss",cat:"Two Objects",level:4,active:"They offered her a new job.",opts:["She was offered a new job.","A new job was offered her.","She offered a new job.","A new job offered to her."],ans:"She was offered a new job.",exp:"With two-object verbs, the indirect object usually becomes the passive subject: She was offered a new job."}
+];
+
+/* ===================== STATE ===================== */
+let settings = loadSettings();
+let best = loadBest();
+let state = null;
+let audioCtx = null;
+let timerInterval = null;
+
+const $ = id => document.getElementById(id);
+
+/* ===================== AUDIO ===================== */
+function ensureAudio(){ if(!audioCtx){ try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } }
+function beep(freq,dur,type,vol){
+  if(!settings.soundOn) return;
+  ensureAudio(); if(!audioCtx) return;
+  const t0 = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type||"sine"; osc.frequency.setValueAtTime(freq,t0);
+  gain.gain.setValueAtTime((vol||0.18),t0);
+  gain.gain.exponentialRampToValueAtTime(0.001, t0+dur);
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.start(t0); osc.stop(t0+dur);
+}
+function sndClick(){ beep(320,0.06,"square",0.10); }
+function sndCorrect(){ beep(660,0.09,"sine",0.16); setTimeout(()=>beep(880,0.12,"sine",0.16),90); }
+function sndWrong(){ beep(180,0.22,"sawtooth",0.14); }
+function sndLevelUp(){ [520,660,880].forEach((f,i)=>setTimeout(()=>beep(f,0.14,"sine",0.15),i*100)); }
+function sndCountdown(){ beep(440,0.05,"square",0.09); }
+function sndGameOver(){ [400,320,240].forEach((f,i)=>setTimeout(()=>beep(f,0.25,"sawtooth",0.13),i*160)); }
+function sndVictory(){ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,0.18,"sine",0.16),i*110)); }
+
+/* ===================== SETTINGS / STORAGE ===================== */
+function loadSettings(){
+  try{ const s = JSON.parse(localStorage.getItem("pvc_settings")); if(s) return Object.assign({numQuestions:20,difficulty:"mixed",timerOn:true,soundOn:true,livesOn:true}, s); }catch(e){}
+  return {numQuestions:20,difficulty:"mixed",timerOn:true,soundOn:true,livesOn:true};
+}
+function saveSettings(){ localStorage.setItem("pvc_settings", JSON.stringify(settings)); }
+function loadBest(){
+  try{ const b = JSON.parse(localStorage.getItem("pvc_best")); if(b) return b; }catch(e){}
+  return {name:"",bestScore:0,bestAccuracy:0,bestCombo:0};
+}
+function saveBest(){ localStorage.setItem("pvc_best", JSON.stringify(best)); }
+
+/* ===================== UTIL ===================== */
+function shuffle(arr){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function normalize(str){ return str.toLowerCase().replace(/[.!?]/g,"").replace(/\s+/g," ").trim(); }
+function fmtTime(sec){ const m=Math.floor(sec/60), s=sec%60; return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0"); }
+
+/* ===================== DECK BUILDING ===================== */
+function buildDeck(){
+  let pool = QB.filter(q=>{
+    if(settings.difficulty==="mixed") return true;
+    return String(q.level) === String(settings.difficulty);
+  });
+  const bossPool = pool.filter(q=>q.type==="boss");
+  const matchPool = pool.filter(q=>q.type==="matching");
+  let regular = shuffle(pool.filter(q=>q.type!=="boss" && q.type!=="matching"));
+
+  const reserve = (matchPool.length?1:0) + (bossPool.length?1:0);
+  const regCount = Math.max(0, Math.min(regular.length, settings.numQuestions - reserve));
+  let deck = regular.slice(0, regCount).map(cloneQ);
+
+  if(matchPool.length){
+    const mIdx = Math.min(deck.length, Math.floor(deck.length/2));
+    deck.splice(mIdx, 0, cloneQ(shuffle(matchPool)[0]));
+  }
+  if(bossPool.length){
+    deck.push(cloneQ(shuffle(bossPool)[0]));
+  }
+  // shuffle option order for choice-type questions (keep answer text as source of truth)
+  deck.forEach(q=>{
+    if(q.opts) q.opts = shuffle(q.opts);
+    if(q.type==="word") q.scrambled = shuffleWords(q.words, q.ans);
+    if(q.type==="matching") q.rightOrder = shuffle(q.pairs.map((p,i)=>i));
+  });
+  return deck;
+}
+function cloneQ(q){ return JSON.parse(JSON.stringify(q)); }
+function shuffleWords(words, answer){
+  let s = shuffle(words);
+  const target = words.join("|");
+  let tries=0;
+  while(s.join("|")===target && tries<10){ s = shuffle(words); tries++; }
+  return s;
+}
+
+/* ===================== GAME LIFECYCLE ===================== */
+function startGame(){
+  const name = $("playerNameInput").value.trim() || "Player";
+  const deck = buildDeck();
+  state = {
+    name, deck, index:0,
+    score:0, lives: settings.livesOn ? 3 : 99,
+    combo:0, maxCombo:1,
+    correct:0, wrong:0,
+    startTime: Date.now(),
+    log: [],
+    powerups: {fifty:2, time:2, life:1},
+    answered:false
+  };
+  show("screen-game");
+  renderQuestion();
+}
+
+function endGame(reason){
+  clearInterval(timerInterval);
+  const timeUsed = Math.floor((Date.now()-state.startTime)/1000);
+  const total = state.correct+state.wrong;
+  const accuracy = total>0 ? Math.round((state.correct/total)*100) : 0;
+
+  if(state.score > best.bestScore || (state.score===best.bestScore && accuracy>best.bestAccuracy)){
+    best = {name:state.name, bestScore:state.score, bestAccuracy:accuracy, bestCombo:state.maxCombo};
+    saveBest();
+  }
+
+  $("resScore").textContent = state.score;
+  $("resCorrect").textContent = state.correct;
+  $("resWrong").textContent = state.wrong;
+  $("resAccuracy").textContent = accuracy+"%";
+  $("resCombo").textContent = "x"+state.maxCombo;
+  $("resTime").textContent = fmtTime(timeUsed);
+  $("resultTitle").textContent = reason==="lives" ? "GAME OVER" : "🏆 GAME COMPLETE!";
+
+  let rank;
+  if(accuracy>=90) rank={t:"PASSIVE VOICE MASTER",e:"🏆"};
+  else if(accuracy>=80) rank={t:"GRAMMAR EXPERT",e:"🥇"};
+  else if(accuracy>=70) rank={t:"GREAT JOB",e:"🥈"};
+  else if(accuracy>=60) rank={t:"GOOD EFFORT",e:"🥉"};
+  else rank={t:"KEEP PRACTICING",e:"📚"};
+  $("rankBadge").textContent = rank.e;
+  $("rankTitle").textContent = rank.t+`  ·  Well done, ${state.name}!`;
+
+  accuracy>=70 ? sndVictory() : sndGameOver();
+  buildReviewTable();
+  show("screen-result");
+}
+
+/* ===================== RENDER QUESTION ===================== */
+function renderQuestion(){
+  clearInterval(timerInterval);
+  const q = state.deck[state.index];
+  state.answered = false;
+
+  $("qIndex").textContent = state.index+1;
+  $("qTotal").textContent = state.deck.length;
+  $("progressFill").style.width = ((state.index)/state.deck.length*100)+"%";
+  $("qCategoryLabel").textContent = q.cat || "";
+  $("hudLives").textContent = state.lives>90?"∞":state.lives;
+  $("hudScore").textContent = state.score;
+  updateComboBadge();
+
+  const tag = $("qTypeTag");
+  tag.className = "qtype-tag";
+  const typeLabels = {mc:"MULTIPLE CHOICE",choose:"CHOOSE THE PASSIVE",ap:"ACTIVE → PASSIVE",
+    fill:"FILL IN THE BLANK",word:"WORD ORDER",error:"ERROR CORRECTION",matching:"MATCHING",
+    speed:"⚡ SPEED CHALLENGE",boss:"👑 BOSS QUESTION"};
+  tag.textContent = typeLabels[q.type] || q.type.toUpperCase();
+  if(q.type==="boss") tag.classList.add("boss");
+  if(q.type==="speed") tag.classList.add("speed");
+
+  $("feedbackBox").className = "feedback-box";
+  $("nextBtn").classList.add("hidden");
+  $("powerupsRow").classList.remove("hidden");
+  updatePowerupButtons(q);
+
+  const body = $("qBody");
+  body.innerHTML = "";
+
+  if(q.type==="mc" || q.type==="speed" || q.type==="boss" || q.type==="choose" || q.type==="ap" || q.type==="error"){
+    let questionText, options;
+    if(q.type==="choose"){ questionText = q.active; options = q.opts; }
+    else if(q.type==="ap"){ questionText = q.active + "  →  Change into the passive voice:"; options = q.opts; }
+    else if(q.type==="error"){ questionText = "\u201C"+q.sentence+"\u201D — What is wrong with this sentence?"; options = q.opts; }
+    else { questionText = q.q; options = q.opts; }
+    $("qText").innerHTML = escapeHtml(questionText);
+    body.appendChild(buildOptionGrid(q, options));
+  } else if(q.type==="fill"){
+    $("qText").innerHTML = escapeHtml(q.q);
+    body.appendChild(buildFillInput(q));
+  } else if(q.type==="word"){
+    $("qText").textContent = "Arrange the words into a correct sentence:";
+    body.appendChild(buildWordOrder(q));
+  } else if(q.type==="matching"){
+    $("qText").textContent = "Match each active sentence with its correct passive form:";
+    body.appendChild(buildMatching(q));
+  }
+
+  const timerSeconds = q.type==="speed" ? 10 : (q.type==="fill"||q.type==="word") ? 30 : q.type==="matching" ? 0 : 20;
+  if(settings.timerOn && timerSeconds>0){
+    $("timerWrap").classList.remove("hidden");
+    startTimer(timerSeconds, q);
+  } else {
+    $("timerWrap").classList.add("hidden");
+  }
+}
+
+function escapeHtml(s){ const d=document.createElement("div"); d.textContent=s; return d.innerHTML; }
+
+function buildOptionGrid(q, options){
+  const grid = document.createElement("div");
+  grid.className = "opt-grid";
+  const letters = ["A","B","C","D"];
+  options.forEach((opt,i)=>{
+    const btn = document.createElement("button");
+    btn.className = "opt-btn";
+    btn.dataset.opt = opt;
+    btn.innerHTML = `<span class="letter">${letters[i]||i+1}</span><span>${escapeHtml(opt)}</span>`;
+    btn.addEventListener("click", ()=> submitChoice(q, opt, btn, grid));
+    grid.appendChild(btn);
+  });
+  return grid;
+}
+
+function buildFillInput(q){
+  const wrap = document.createElement("div");
+  const row = document.createElement("div");
+  row.className = "text-input-row";
+  const input = document.createElement("input");
+  input.type = "text"; input.placeholder = "Type your answer…"; input.id = "fillInput";
+  input.addEventListener("keydown", e=>{ if(e.key==="Enter") checkBtn.click(); });
+  const checkBtn = document.createElement("button");
+  checkBtn.className = "btn btn-primary"; checkBtn.textContent = "CHECK ANSWER";
+  checkBtn.addEventListener("click", ()=>{
+    if(state.answered) return;
+    const val = input.value.trim();
+    if(!val) { input.focus(); return; }
+    const correct = normalize(val)===normalize(q.ans) || (q.alt||[]).some(a=>normalize(a)===normalize(val));
+    input.classList.add(correct?"correct":"wrong");
+    input.disabled = true; checkBtn.disabled = true;
+    handleAnswerResult(q, correct, q.ans);
+  });
+  row.appendChild(input); row.appendChild(checkBtn);
+  wrap.appendChild(row);
+  return wrap;
+}
+
+function buildWordOrder(q){
+  const wrap = document.createElement("div");
+  const strip = document.createElement("div");
+  strip.className = "word-strip"; strip.id = "wordStrip";
+  const pool = document.createElement("div");
+  pool.className = "word-pool"; pool.id = "wordPool";
+
+  q.scrambled.forEach((w,i)=>{
+    const chip = document.createElement("button");
+    chip.className = "word-chip"; chip.textContent = w; chip.dataset.word = w;
+    rebindPoolChip(chip, q, strip, pool);
+    pool.appendChild(chip);
+  });
+
+  const checkBtn = document.createElement("button");
+  checkBtn.className = "btn btn-primary"; checkBtn.style.marginTop="14px";
+  checkBtn.textContent = "CHECK ANSWER";
+  checkBtn.addEventListener("click", ()=>{
+    if(state.answered) return;
+    const built = Array.from(strip.children).map(c=>c.textContent).join(" ");
+    if(!built){ return; }
+    const correct = normalize(built+".")===normalize(q.ans) || normalize(built)===normalize(q.ans);
+    Array.from(strip.children).forEach(c=> c.disabled = true);
+    handleAnswerResult(q, correct, q.ans);
+  });
+
+  wrap.appendChild(strip); wrap.appendChild(pool); wrap.appendChild(checkBtn);
+  return wrap;
+}
+function rebindPoolChip(el, q, stripEl, poolEl){
+  el.onclick = ()=>{
+    if(state.answered) return;
+    const strip = stripEl || $("wordStrip");
+    const pool = poolEl || $("wordPool");
+    const word = el.textContent;
+    el.remove();
+    const placed = document.createElement("button");
+    placed.className = "word-chip placed"; placed.textContent = word;
+    placed.onclick = ()=>{
+      if(state.answered) return;
+      placed.remove();
+      const back = document.createElement("button");
+      back.className = "word-chip"; back.textContent = word; back.dataset.word = word;
+      pool.appendChild(back);
+      rebindPoolChip(back, q, strip, pool);
+    };
+    strip.appendChild(placed);
+  };
+}
+
+function buildMatching(q){
+  const wrap = document.createElement("div");
+  wrap.dataset.matched = "0";
+  const grid = document.createElement("div");
+  grid.className = "match-grid";
+  const leftCol = document.createElement("div"); leftCol.className="match-col";
+  const rightCol = document.createElement("div"); rightCol.className="match-col";
+
+  let selectedLeft = null, selectedLeftIdx = null;
+
+  q.pairs.forEach((pair,i)=>{
+    const b = document.createElement("button");
+    b.className = "match-item"; b.textContent = pair.a; b.dataset.idx = i;
+    b.addEventListener("click", ()=>{
+      if(b.classList.contains("matched") || state.answered) return;
+      Array.from(leftCol.children).forEach(c=>c.classList.remove("selected"));
+      b.classList.add("selected");
+      selectedLeft = b; selectedLeftIdx = i;
+    });
+    leftCol.appendChild(b);
+  });
+
+  q.rightOrder.forEach(origIdx=>{
+    const pair = q.pairs[origIdx];
+    const b = document.createElement("button");
+    b.className = "match-item"; b.textContent = pair.p; b.dataset.idx = origIdx;
+    b.addEventListener("click", ()=>{
+      if(b.classList.contains("matched") || state.answered || !selectedLeft) return;
+      if(selectedLeftIdx === origIdx){
+        selectedLeft.classList.remove("selected"); selectedLeft.classList.add("matched");
+        b.classList.add("matched");
+        selectedLeft.disabled = true; b.disabled = true;
+        wrap.dataset.matched = (parseInt(wrap.dataset.matched)+1);
+        floatPoints(b, "+10");
+        sndCorrect();
+        state.score += 10;
+        $("hudScore").textContent = state.score;
+        selectedLeft = null; selectedLeftIdx = null;
+        if(parseInt(wrap.dataset.matched) === q.pairs.length){
+          handleAnswerResult(q, true, "All pairs matched", true);
+        }
+      } else {
+        b.classList.add("wrongflash"); selectedLeft.classList.add("wrongflash");
+        sndWrong();
+        state.score = Math.max(0, state.score-2);
+        $("hudScore").textContent = state.score;
+        setTimeout(()=>{ b.classList.remove("wrongflash"); if(selectedLeft) selectedLeft.classList.remove("wrongflash","selected"); },400);
+        selectedLeft = null; selectedLeftIdx = null;
+      }
+    });
+    rightCol.appendChild(b);
+  });
+
+  grid.appendChild(leftCol); grid.appendChild(rightCol);
+  wrap.appendChild(grid);
+  return wrap;
+}
+
+/* ===================== TIMER ===================== */
+function startTimer(seconds, q){
+  let t = seconds;
+  const ring = $("timerRing"), num = $("timerNum");
+  function paint(){
+    const pct = t/seconds;
+    const deg = 360*pct;
+    ring.style.background = `conic-gradient(${t<=3?'var(--coral)':'var(--lime)'} ${deg}deg, rgba(255,255,255,.08) ${deg}deg)`;
+    ring.classList.toggle("warn", t<=3);
+    num.textContent = t;
+  }
+  paint();
+  timerInterval = setInterval(()=>{
+    t--;
+    if(t<=3 && t>=0) sndCountdown();
+    if(t<0){
+      clearInterval(timerInterval);
+      if(!state.answered) timeUp(q);
+      return;
+    }
+    paint();
+  },1000);
+}
+function timeUp(q){
+  showToast("⏰ TIME'S UP!");
+  if(q.type==="word"){ Array.from(document.querySelectorAll("#wordStrip .word-chip, #wordPool .word-chip")).forEach(c=>c.disabled=true); }
+  if(q.type==="fill"){ const inp=$("fillInput"); if(inp){inp.disabled=true;} }
+  const answerText = q.ans || (q.opts?q.ans:"");
+  handleAnswerResult(q, false, q.ans, false, true);
+}
+
+/* ===================== ANSWER HANDLING ===================== */
+function submitChoice(q, chosen, btnEl, grid){
+  if(state.answered) return;
+  clearInterval(timerInterval);
+  lastClickedText = chosen;
+  const correct = chosen === q.ans;
+  Array.from(grid.children).forEach(b=>{
+    b.disabled = true;
+    if(b===btnEl) b.classList.add(correct?"correct":"wrong");
+    if(!correct && b.dataset.opt===q.ans) b.classList.add("correct");
+  });
+  handleAnswerResult(q, correct, q.ans, false, false, timeLeftFromRing());
+}
+function timeLeftFromRing(){
+  const t = $("timerNum") ? parseInt($("timerNum").textContent||"0") : 0;
+  return isNaN(t)?0:t;
+}
+
+function handleAnswerResult(q, correct, correctAnswerText, skipTimerClear, timedOut, timeLeft){
+  if(state.answered) return;
+  state.answered = true;
+  if(!skipTimerClear) clearInterval(timerInterval);
+  $("powerupsRow").classList.add("hidden");
+
+  let pts = 0;
+  if(correct){
+    state.correct++;
+    state.combo++;
+    state.maxCombo = Math.max(state.maxCombo, comboMultiplier(state.combo));
+    const mult = comboMultiplier(state.combo);
+    if(q.type==="speed"){
+      pts = 10 + Math.max(0,(timeLeft||0))*2;
+      pts = Math.min(30, pts);
+    } else if(q.type==="boss"){
+      pts = 50;
+    } else if(q.type==="matching"){
+      pts = 0; // already scored per pair
+    } else {
+      pts = 10*mult;
+    }
+    state.score += pts;
+    sndCorrect();
+    if(pts>0) floatPointsAtCenter("+"+pts);
+    if(comboMultiplier(state.combo)>=2) sndLevelUp();
+  } else {
+    state.wrong++;
+    state.combo = 0;
+    if(q.type!=="matching"){
+      state.score = Math.max(0, state.score-5);
+    }
+    if(settings.livesOn){ state.lives = Math.max(0, state.lives-1); }
+    sndWrong();
+  }
+  $("hudScore").textContent = state.score;
+  $("hudLives").textContent = state.lives>90?"∞":state.lives;
+  updateComboBadge();
+
+  logAnswer(q, correct, correctAnswerText, timedOut);
+  showFeedback(q, correct, timedOut);
+
+  $("nextBtn").classList.remove("hidden");
+  $("nextBtn").onclick = advance;
+
+  const total = state.deck.length;
+  const answeredSoFar = state.index+1;
+  const completedRatio = answeredSoFar/total;
+  if(settings.livesOn && state.lives<=0 && completedRatio < 0.8){
+    setTimeout(()=> endGame("lives"), 900);
+  }
+}
+
+function comboMultiplier(combo){
+  if(combo>=5) return 5;
+  if(combo>=3) return 3;
+  if(combo>=2) return 2;
+  return 1;
+}
+function updateComboBadge(){
+  const badge = $("comboBadge");
+  const mult = comboMultiplier(state ? state.combo : 0);
+  if(state && state.combo>=2){
+    badge.classList.add("show");
+    let label = mult>=5?"🔥🔥🔥 UNSTOPPABLE!":mult>=3?"🔥🔥 AMAZING!":"🔥 GREAT COMBO!";
+    $("comboText").textContent = `COMBO x${mult} — ${label}`;
+  } else {
+    badge.classList.remove("show");
+  }
+}
+
+function logAnswer(q, correct, correctAnswerText, timedOut){
+  let yourAnswer = "-";
+  if(q.type==="fill"){ const inp=$("fillInput"); yourAnswer = inp? (inp.value.trim()||"(no answer)") : "(no answer)"; }
+  else if(q.type==="word"){ const strip=$("wordStrip"); yourAnswer = strip? Array.from(strip.children).map(c=>c.textContent).join(" ")||"(no answer)" : "(no answer)"; }
+  else if(q.type==="matching"){ yourAnswer = "Matched "+q.pairs.length+" pairs"; }
+  else { yourAnswer = timedOut ? "(no answer — time up)" : lastClickedText || "(no answer)"; }
+
+  state.log.push({
+    qNum: state.log.length+1,
+    question: q.q || q.active || q.sentence || "Matching round",
+    your: yourAnswer,
+    correctAns: correctAnswerText || q.ans || "-",
+    ok: correct,
+    exp: q.exp || ""
+  });
+}
+let lastClickedText = null;
+
+function showFeedback(q, correct, timedOut){
+  const box = $("feedbackBox");
+  box.className = "feedback-box show " + (correct?"correct":"wrong");
+  $("feedbackHead").textContent = timedOut ? "⏰ TIME'S UP!" : correct ? "✅ CORRECT! Excellent!" : "❌ INCORRECT!";
+  if(!correct){
+    $("feedbackAnswer").textContent = "Correct answer: " + (q.ans || "See explanation");
+  } else {
+    $("feedbackAnswer").textContent = "";
+  }
+  $("feedbackExplainText").textContent = q.exp || "";
+}
+
+function advance(){
+  sndClick();
+  state.index++;
+  if(state.index >= state.deck.length){
+    endGame("complete");
+  } else {
+    renderQuestion();
+  }
+}
+
+/* ===================== POWER-UPS ===================== */
+function updatePowerupButtons(q){
+  $("pwrFiftyCnt").textContent = state.powerups.fifty;
+  $("pwrTimeCnt").textContent = state.powerups.time;
+  $("pwrLifeCnt").textContent = state.powerups.life;
+  const isChoiceType = ["mc","choose","ap","error","speed","boss"].includes(q.type);
+  $("pwrFifty").disabled = !isChoiceType || state.powerups.fifty<=0;
+  $("pwrTime").disabled = !settings.timerOn || q.type==="matching" || state.powerups.time<=0;
+  $("pwrLife").disabled = !settings.livesOn || state.powerups.life<=0;
+}
+$("pwrFifty").addEventListener("click", ()=>{
+  if(state.powerups.fifty<=0 || state.answered) return;
+  const q = state.deck[state.index];
+  const grid = document.querySelector(".opt-grid");
+  if(!grid) return;
+  state.powerups.fifty--;
+  sndClick();
+  const wrongBtns = Array.from(grid.children).filter(b=> b.dataset.opt !== q.ans);
+  shuffle(wrongBtns).slice(0,2).forEach(b=>{ b.classList.add("dimmed"); b.disabled = true; });
+  updatePowerupButtons(q);
+});
+$("pwrTime").addEventListener("click", ()=>{
+  if(state.powerups.time<=0 || state.answered) return;
+  state.powerups.time--;
+  sndClick();
+  const num = $("timerNum");
+  if(num){ num.textContent = (parseInt(num.textContent)||0)+5; }
+  updatePowerupButtons(state.deck[state.index]);
+});
+$("pwrLife").addEventListener("click", ()=>{
+  if(state.powerups.life<=0 || state.answered) return;
+  state.powerups.life--;
+  state.lives++;
+  sndLevelUp();
+  $("hudLives").textContent = state.lives;
+  updatePowerupButtons(state.deck[state.index]);
+});
+
+/* ===================== FX ===================== */
+function floatPointsAtCenter(text){
+  const rect = document.querySelector(".qcard").getBoundingClientRect();
+  const el = document.createElement("div");
+  el.className = "floating-pts"; el.textContent = text;
+  el.style.left = (rect.left+rect.width/2-20)+"px";
+  el.style.top = (rect.top+40)+"px";
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),1000);
+  if(text.startsWith("+2") || text.startsWith("+3") || parseInt(text)>=20) launchConfetti();
+}
+function floatPoints(anchorEl, text){
+  const rect = anchorEl.getBoundingClientRect();
+  const el = document.createElement("div");
+  el.className = "floating-pts"; el.textContent = text;
+  el.style.left = rect.left+"px"; el.style.top = rect.top+"px";
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),1000);
+}
+function launchConfetti(){
+  const colors = ["#c6ff3d","#4cc9ff","#ff5d73","#ffd34e"];
+  for(let i=0;i<24;i++){
+    const p = document.createElement("div");
+    p.className = "confetti-piece";
+    p.style.left = Math.random()*100+"vw";
+    p.style.background = colors[Math.floor(Math.random()*colors.length)];
+    p.style.animationDuration = (0.9+Math.random()*0.8)+"s";
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),1800);
+  }
+}
+function showToast(text){
+  const t = document.createElement("div");
+  t.className = "toast"; t.textContent = text;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),1400);
+}
+
+/* ===================== REVIEW ===================== */
+function buildReviewTable(){
+  const body = $("reviewBody");
+  body.innerHTML = "";
+  state.log.forEach(item=>{
+    const tr = document.createElement("tr");
+    tr.className = item.ok ? "ok" : "bad";
+    tr.innerHTML = `
+      <td>${item.qNum}</td>
+      <td>${escapeHtml(item.your)}</td>
+      <td>${escapeHtml(item.correctAns)}<div class="review-explain">${escapeHtml(item.exp)}</div></td>
+      <td>${item.ok? '<span class="tag-ok">✔ Correct</span>' : '<span class="tag-bad">✘ Wrong</span>'}</td>`;
+    body.appendChild(tr);
+  });
+}
+
+/* ===================== SCREEN NAV ===================== */
+function show(id){
+  ["screen-start","screen-game","screen-result","screen-review"].forEach(s=>{
+    $(s).classList.toggle("hidden", s!==id);
+  });
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ===================== EVENTS: START SCREEN ===================== */
+$("startBtn").addEventListener("click", ()=>{ ensureAudio(); sndClick(); startGame(); });
+$("howToBtn").addEventListener("click", ()=>{ sndClick(); $("howToModal").classList.remove("hidden"); });
+$("closeHowTo").addEventListener("click", ()=>{ $("howToModal").classList.add("hidden"); });
+$("howToModal").addEventListener("click", e=>{ if(e.target.id==="howToModal") $("howToModal").classList.add("hidden"); });
+
+$("teacherBtn").addEventListener("click", ()=>{
+  sndClick();
+  refreshTeacherModal();
+  $("teacherModal").classList.remove("hidden");
+});
+$("teacherModal").addEventListener("click", e=>{ if(e.target.id==="teacherModal") $("teacherModal").classList.add("hidden"); });
+
+function refreshTeacherModal(){
+  document.querySelectorAll("#numQChips .chip-opt").forEach(c=>{
+    c.classList.toggle("active", parseInt(c.dataset.val)===settings.numQuestions);
+    c.onclick = ()=>{ settings.numQuestions = parseInt(c.dataset.val); refreshTeacherModal(); };
+  });
+  document.querySelectorAll("#diffChips .chip-opt").forEach(c=>{
+    c.classList.toggle("active", c.dataset.val===String(settings.difficulty));
+    c.onclick = ()=>{ settings.difficulty = c.dataset.val; refreshTeacherModal(); };
+  });
+  $("toggleTimer").classList.toggle("on", settings.timerOn);
+  $("toggleSound").classList.toggle("on", settings.soundOn);
+  $("toggleLives").classList.toggle("on", settings.livesOn);
+}
+$("toggleTimer").addEventListener("click", ()=>{ settings.timerOn=!settings.timerOn; refreshTeacherModal(); });
+$("toggleSound").addEventListener("click", ()=>{ settings.soundOn=!settings.soundOn; refreshTeacherModal(); syncSoundToggleUI(); });
+$("toggleLives").addEventListener("click", ()=>{ settings.livesOn=!settings.livesOn; refreshTeacherModal(); });
+$("saveTeacherBtn").addEventListener("click", ()=>{ saveSettings(); $("teacherModal").classList.add("hidden"); showToast("✅ Settings saved"); });
+
+$("soundToggle").addEventListener("click", ()=>{ settings.soundOn=!settings.soundOn; saveSettings(); syncSoundToggleUI(); if(settings.soundOn){ ensureAudio(); sndClick(); } });
+function syncSoundToggleUI(){ $("soundLabel").textContent = settings.soundOn? "Sound ON":"Sound OFF"; $("soundToggle").firstChild.textContent = settings.soundOn? "🔊 ":"🔇 "; }
+
+/* ===================== EVENTS: RESULT SCREEN ===================== */
+$("playAgainBtn").addEventListener("click", ()=>{ sndClick(); startGame(); });
+$("reviewBtn").addEventListener("click", ()=>{ sndClick(); show("screen-review"); });
+$("menuBtn").addEventListener("click", ()=>{ sndClick(); refreshStartStats(); show("screen-start"); });
+$("backToResultBtn").addEventListener("click", ()=>{ sndClick(); show("screen-result"); });
+
+/* ===================== INIT ===================== */
+function refreshStartStats(){
+  $("startBest").textContent = best.bestScore || 0;
+  $("startLives").textContent = settings.livesOn ? "3" : "∞";
+  if(best.name) $("playerNameInput").value = best.name;
+}
+syncSoundToggleUI();
+refreshStartStats();
+
+})();
+</script>
+</body>
+</html>
